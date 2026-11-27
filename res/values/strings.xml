@@ -819,7 +819,7 @@
     Label for an option in the color variant editor that applies a bold theme style.
     [CHAR LIMIT=16].
     -->
-    <string name="color_variant_option_label_bold">Bold</string>
+    <string name="color_variant_option_label_bold">Expressive</string>
 
     <!-- Content description for a color variant editor apply button. The editor provides different
      color scheme options for theming the device based on a user-selected color seed.
@@ -909,4 +909,9 @@
     Example: "preconfigured clock 1, select to open with clock editor". [CHAR LIMIT=none]
     -->
     <string name="preset_clock_selection_template">preconfigured clock %1$d, select to open with clock editor </string>
+
+    <!-- Banner shown in Wallpaper & Style clock picker when an Expressive Studio custom clock overrides system clocks. -->
+    <string name="studio_custom_clock_override_title">Expressive Studio clock active</string>
+    <string name="studio_custom_clock_override_message">System lock screen clocks are overridden while a custom clock is set in Expressive Studio.</string>
+    <string name="studio_custom_clock_override_reset">Use system default clock</string>
 </resources>

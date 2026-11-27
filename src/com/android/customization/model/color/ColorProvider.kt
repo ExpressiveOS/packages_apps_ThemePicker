@@ -184,7 +184,7 @@ class ColorProvider(
                         title = context.getString(titleRes),
                         source = COLOR_SOURCE_HOME,
                         seedColors = listOf(colorInt),
-                        defaultStyle = ThemeStyle.TONAL_SPOT,
+                        defaultStyle = ThemeStyle.EXPRESSIVE,
                         type = ColorType.WALLPAPER_COLOR,
                     )
                 } else {
@@ -192,7 +192,7 @@ class ColorProvider(
                         context = context,
                         colors = listOf(colorInt),
                         index = i,
-                        style = ThemeStyle.TONAL_SPOT,
+                        style = ThemeStyle.EXPRESSIVE,
                         // The first seed color is the default.
                         isDefault = i == 0,
                         isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
@@ -253,7 +253,7 @@ class ColorProvider(
                 @ThemeStyle.Type
                 val style =
                     if (styleName != null) ColorProviderUtil.getThemeStyleSafely(styleName)
-                    else ThemeStyle.TONAL_SPOT
+                    else ThemeStyle.EXPRESSIVE
 
                 if (style == ThemeStyle.MONOCHROMATIC) {
                     hasMonochrome = true

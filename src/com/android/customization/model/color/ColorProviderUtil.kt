@@ -62,7 +62,7 @@ object ColorProviderUtil {
     @StringDef(COLOR_SOURCE_PRESET, COLOR_SOURCE_HOME, COLOR_SOURCE_LOCK)
     annotation class ColorSource
 
-    const val DEFAULT_FREEFORM_COLOR_STYLE = ThemeStyle.TONAL_SPOT
+    const val DEFAULT_FREEFORM_COLOR_STYLE = ThemeStyle.EXPRESSIVE
     private const val DEFAULT_FREEFORM_COLOR_CHROMA = 100.0
     private const val DEFAULT_FREEFORM_COLOR_TONE = 70.0
 
@@ -350,17 +350,17 @@ object ColorProviderUtil {
     fun getStyleList(isColorPickerUpdateEnabled: Boolean): List<Int> {
         return if (isColorPickerUpdateEnabled) {
             listOf(
+                ThemeStyle.EXPRESSIVE,
                 ThemeStyle.SPRITZ,
                 ThemeStyle.TONAL_SPOT,
                 ThemeStyle.VIBRANT,
-                ThemeStyle.EXPRESSIVE,
             )
         } else {
             listOf(
+                ThemeStyle.EXPRESSIVE,
                 ThemeStyle.TONAL_SPOT,
                 ThemeStyle.SPRITZ,
                 ThemeStyle.VIBRANT,
-                ThemeStyle.EXPRESSIVE,
             )
         }
     }
@@ -430,7 +430,7 @@ object ColorProviderUtil {
             ThemeStyle.valueOf(styleName)
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, "Failed to parse settings style", e)
-            ThemeStyle.TONAL_SPOT
+            ThemeStyle.EXPRESSIVE
         }
     }
 }

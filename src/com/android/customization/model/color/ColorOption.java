@@ -100,7 +100,7 @@ public abstract class ColorOption implements CustomizationOption<ColorOption> {
 
         String currentStyle = colorManager.getCurrentStyle();
         if (TextUtils.isEmpty(currentStyle)) {
-            currentStyle = ThemeStyle.toString(ThemeStyle.TONAL_SPOT);
+            currentStyle = ThemeStyle.toString(ThemeStyle.EXPRESSIVE);
         }
         // Style is no longer evaluated against settings if color picker update is enabled
         boolean isCurrentStyle = mIsColorPickerUpdateEnabled || TextUtils.equals(

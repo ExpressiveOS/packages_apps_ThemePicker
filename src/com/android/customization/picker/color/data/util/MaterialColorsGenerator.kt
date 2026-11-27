@@ -194,7 +194,7 @@ constructor(
     private suspend fun fetchThemeStyleFromSetting(): Int {
         if (Flags.migrateToThemeService()) {
             if (themeManager == null) {
-                return ThemeStyle.TONAL_SPOT
+                return ThemeStyle.EXPRESSIVE
             }
             val themeSettings =
                 withContext(backgroundDispatcher) { themeManager.themeSettingsOrDefault }
@@ -212,13 +212,13 @@ constructor(
                     )
                 } catch (e: JSONException) {
                     Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                    ThemeStyle.TONAL_SPOT
+                    ThemeStyle.EXPRESSIVE
                 } catch (e: IllegalArgumentException) {
                     Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                    ThemeStyle.TONAL_SPOT
+                    ThemeStyle.EXPRESSIVE
                 }
             } else {
-                ThemeStyle.TONAL_SPOT
+                ThemeStyle.EXPRESSIVE
             }
         }
     }

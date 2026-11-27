@@ -145,7 +145,7 @@ fun ColorVariantPicker(
             itemsIndexed(styleOptions) { idx, option ->
                 val isSelected = option.style == selectedOption
                 val scheme =
-                    remember(previewingSeedColors, previewingIsDarkMode) {
+                    remember(previewingSeedColors, previewingIsDarkMode, option.style) {
                         if (!previewingSeedColors.isNullOrEmpty()) {
                             ColorScheme(previewingSeedColors, previewingIsDarkMode, option.style)
                                 .materialScheme
@@ -231,6 +231,8 @@ fun GradientOption(
     scheme: DynamicScheme?,
     @ThemeStyle.Type style: Int,
 ) {
+    val shader = remember { RuntimeShader(CUSTOM_SHADER) }
+    val shaderBrush = remember(shader) { ShaderBrush(shader) }
     ColorOption(isSelected = isSelected, modifier = modifier) {
         val materialColors = MaterialDynamicColors()
         val colors = scheme?.let {
@@ -249,8 +251,6 @@ fun GradientOption(
                     )
             }
         }
-        val shader = RuntimeShader(CUSTOM_SHADER)
-        val shaderBrush = ShaderBrush(shader)
         shader.setFloatUniform("resolution", size.width, size.height)
         onDrawBehind {
             colors?.let {

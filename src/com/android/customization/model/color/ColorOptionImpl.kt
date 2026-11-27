@@ -162,7 +162,7 @@ open class ColorOptionImpl(
                 field = value
             }
 
-        @ThemeStyle.Type var style = ThemeStyle.TONAL_SPOT
+        @ThemeStyle.Type var style = ThemeStyle.EXPRESSIVE
         var index = 0
         var packages: MutableMap<String, String?> = HashMap()
         var type = ColorType.WALLPAPER_COLOR

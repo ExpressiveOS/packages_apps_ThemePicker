@@ -18,6 +18,10 @@ package com.android.customization.picker.clock.ui.viewmodel
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.stats.style.StyleEnums
 import androidx.core.graphics.ColorUtils
 import com.android.customization.model.color.ColorOption
@@ -52,6 +56,7 @@ import kotlin.collections.forEach
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -60,6 +65,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -92,7 +98,35 @@ constructor(
         SIZE,
     }
 
+    private val appContext: Context = context.applicationContext
     private val colorMap = ClockColorViewModel.getPresetColorMap(context.resources)
+
+    val isStudioCustomClockActive: StateFlow<Boolean> =
+        callbackFlow {
+                val resolver = appContext.contentResolver
+                val readActive = {
+                    Settings.Secure.getInt(resolver, STUDIO_CUSTOM_CLOCK_STYLE_KEY, 0) != 0
+                }
+                val observer =
+                    object : ContentObserver(Handler(Looper.getMainLooper())) {
+                        override fun onChange(selfChange: Boolean) {
+                            trySend(readActive())
+                        }
+                    }
+                trySend(readActive())
+                val uri = Settings.Secure.getUriFor(STUDIO_CUSTOM_CLOCK_STYLE_KEY)
+                resolver.registerContentObserver(uri, false, observer)
+                awaitClose { resolver.unregisterContentObserver(observer) }
+            }
+            .flowOn(backgroundDispatcher)
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+
+    fun resetStudioCustomClock() {
+        viewModelScope.launch(backgroundDispatcher) {
+            Settings.Secure.putInt(appContext.contentResolver, STUDIO_CUSTOM_CLOCK_STYLE_KEY, 0)
+        }
+    }
 
     // Tabs
     private val _selectedTab = MutableStateFlow(Tab.STYLE)
@@ -680,6 +714,7 @@ constructor(
 
     companion object {
         private const val DEFAULT_CLOCK_COLOR_ID = "DEFAULT"
+        const val STUDIO_CUSTOM_CLOCK_STYLE_KEY = "lock_screen_custom_clock_style"
         private val helperColorLab: DoubleArray by lazy { DoubleArray(3) }
 
         fun blendColorWithTone(color: Int, colorTone: Double): Int {

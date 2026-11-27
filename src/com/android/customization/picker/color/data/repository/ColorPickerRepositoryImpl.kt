@@ -303,7 +303,7 @@ constructor(
         val overlays: Map<String, String> = colorManager.currentOverlays
         val style: Int =
             colorManager.currentStyle?.let { ColorProviderUtil.getThemeStyleSafely(it) }
-                ?: ThemeStyle.TONAL_SPOT
+                ?: ThemeStyle.EXPRESSIVE
         val source: String? = colorManager.currentColorSource
         val builder = ColorOptionImpl.Builder()
         builder.source = source
@@ -357,7 +357,7 @@ constructor(
         } else {
             settingsChanged.map {
                 colorManager.currentStyle?.let { ColorProviderUtil.getThemeStyleSafely(it) }
-                    ?: ThemeStyle.TONAL_SPOT
+                    ?: ThemeStyle.EXPRESSIVE
             }
         }
 

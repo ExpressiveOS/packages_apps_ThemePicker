@@ -363,7 +363,7 @@ fun ColorFloatingSheetLanding(
                     }
                 Box(
                     modifier =
-                        Modifier.size(32.dp)
+                        Modifier.size(48.dp)
                             .background(color = colorScheme.surfaceDim, shape = CircleShape)
                             .clip(CircleShape)
                             .clickable(
@@ -374,7 +374,7 @@ fun ColorFloatingSheetLanding(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                         painter =
                             painterResource(
                                 com.android.wallpaper.R.drawable.ic_palette_filled_24px

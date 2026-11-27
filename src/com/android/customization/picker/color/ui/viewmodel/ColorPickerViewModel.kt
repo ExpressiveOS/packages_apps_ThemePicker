@@ -312,12 +312,21 @@ constructor(
     ): Int? {
         // User selection takes precedence
         return overridingStyle
-            // Otherwise, if the there is a different color option selected, use its style
+            // Preserve the active non-monochrome ThemeStyle when switching seed colors unless
+            // the newly picked option explicitly requires a monochrome or specialized preset style.
             ?: if (
                 overridingColorOption != null &&
                     !overridingColorOption.isEquivalent(selectedColorOption)
             ) {
-                overridingColorOption.style
+                if (
+                    overridingColorOption.style != ThemeStyle.MONOCHROMATIC &&
+                        selectedStyle != null &&
+                        styleOptions.contains(selectedStyle)
+                ) {
+                    selectedStyle
+                } else {
+                    overridingColorOption.style
+                }
             } else {
                 // Otherwise, use the system selected style
                 selectedStyle
@@ -494,7 +503,17 @@ constructor(
                 val styleNeedsUpdate = overridingStyle != null && overridingStyle != selectedStyle
                 val colorOption = overridingColor ?: selectedColor
                 if ((colorNeedsUpdate || styleNeedsUpdate) && colorOption != null) {
-                    val style = overridingStyle ?: colorOption.style
+                    val style =
+                        overridingStyle
+                            ?: if (
+                                colorOption.style != ThemeStyle.MONOCHROMATIC &&
+                                    selectedStyle != null &&
+                                    styleOptions.contains(selectedStyle)
+                            ) {
+                                selectedStyle
+                            } else {
+                                colorOption.style
+                            }
                     {
                         overridingHue?.let { interactor.saveFreeformColor(it) }
                         applyAndWaitForColorUpdate(

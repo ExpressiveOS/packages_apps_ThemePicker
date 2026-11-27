@@ -22,6 +22,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -126,6 +127,62 @@ object ClockFloatingSheetBinder {
                     shouldAnimateColor = isFloatingSheetActive,
                 )
                 .also { tabs.setAdapter(it) }
+
+        val studioOverrideBanner: View? =
+            view.findViewById(R.id.studio_custom_clock_override_banner)
+        val studioOverrideTitle: TextView? =
+            studioOverrideBanner?.findViewById(R.id.studio_custom_clock_override_title)
+        val studioOverrideMessage: TextView? =
+            studioOverrideBanner?.findViewById(R.id.studio_custom_clock_override_message)
+        val studioOverrideResetButton: Button? =
+            studioOverrideBanner?.findViewById(R.id.studio_custom_clock_override_reset_button)
+        studioOverrideResetButton?.setOnClickListener { viewModel.resetStudioCustomClock() }
+        studioOverrideBanner?.let { banner ->
+            ColorUpdateBinder.bind(
+                setColor = { color ->
+                    banner.background?.let { bg ->
+                        DrawableCompat.setTint(DrawableCompat.wrap(bg.mutate()), color)
+                    }
+                },
+                color = colorUpdateViewModel.colorSurfaceContainerHigh,
+                shouldAnimate = isFloatingSheetActive,
+                lifecycleOwner = lifecycleOwner,
+            )
+        }
+        studioOverrideTitle?.let { title ->
+            ColorUpdateBinder.bind(
+                setColor = { color -> title.setTextColor(color) },
+                color = colorUpdateViewModel.colorOnSurface,
+                shouldAnimate = isFloatingSheetActive,
+                lifecycleOwner = lifecycleOwner,
+            )
+        }
+        studioOverrideMessage?.let { message ->
+            ColorUpdateBinder.bind(
+                setColor = { color -> message.setTextColor(color) },
+                color = colorUpdateViewModel.colorOnSurfaceVariant,
+                shouldAnimate = isFloatingSheetActive,
+                lifecycleOwner = lifecycleOwner,
+            )
+        }
+        studioOverrideResetButton?.let { button ->
+            ColorUpdateBinder.bind(
+                setColor = { color ->
+                    button.background?.let { bg ->
+                        DrawableCompat.setTint(DrawableCompat.wrap(bg.mutate()), color)
+                    }
+                },
+                color = colorUpdateViewModel.colorPrimaryContainer,
+                shouldAnimate = isFloatingSheetActive,
+                lifecycleOwner = lifecycleOwner,
+            )
+            ColorUpdateBinder.bind(
+                setColor = { color -> button.setTextColor(color) },
+                color = colorUpdateViewModel.colorOnPrimaryContainer,
+                shouldAnimate = isFloatingSheetActive,
+                lifecycleOwner = lifecycleOwner,
+            )
+        }
 
         val floatingSheetContainer: ViewGroup =
             view.requireViewById(R.id.floating_sheet_content_container)
@@ -386,6 +443,12 @@ object ClockFloatingSheetBinder {
         lifecycleOwner.lifecycleScope.launch {
             var currentTab: Tab? = null
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.isStudioCustomClockActive.collect { isActive ->
+                        studioOverrideBanner?.isVisible = isActive
+                    }
+                }
+
                 launch {
                     combine(optionsViewModel.selectedOption, viewModel.selectedTab, ::Pair)
                         .collect { (selectedOption, selectedTab) ->
