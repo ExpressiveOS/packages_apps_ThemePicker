@@ -20,6 +20,45 @@
     android:paddingHorizontal="@dimen/floating_sheet_horizontal_padding"
     android:orientation="vertical">
 
+    <LinearLayout
+        android:id="@+id/studio_custom_clock_override_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/studio_clock_override_banner_bg"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/studio_custom_clock_override_title"
+            style="@style/CustomizationOptionEntryTitleTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/studio_custom_clock_override_title" />
+
+        <TextView
+            android:id="@+id/studio_custom_clock_override_message"
+            style="@style/CustomizationOptionEntrySubtitleTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/studio_custom_clock_override_message" />
+
+        <Button
+            android:id="@+id/studio_custom_clock_override_reset_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/studio_clock_override_button_bg"
+            android:minHeight="48dp"
+            android:paddingHorizontal="20dp"
+            android:stateListAnimator="@null"
+            android:text="@string/studio_custom_clock_override_reset"
+            android:textAllCaps="false" />
+    </LinearLayout>
+
     <FrameLayout
         android:id="@+id/floating_sheet_content_container"
         android:layout_width="match_parent"

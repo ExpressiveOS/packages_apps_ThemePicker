@@ -276,9 +276,9 @@ constructor(
                     ThemeStyle.valueOf(it)
                 } catch (e: IllegalArgumentException) {
                     Log.e(TAG, "Failed to parse settings style", e)
-                    ThemeStyle.TONAL_SPOT
+                    ThemeStyle.EXPRESSIVE
                 }
-            } ?: ThemeStyle.TONAL_SPOT
+            } ?: ThemeStyle.EXPRESSIVE
         val source: String? = colorManager.currentColorSource
         val builder = ColorOptionImpl.Builder()
         builder.source = source
@@ -331,7 +331,7 @@ constructor(
             selectedThemeSettings.map { it?.themeStyle() }
         } else {
             settingsChanged.map {
-                colorManager.currentStyle?.let { ThemeStyle.valueOf(it) } ?: ThemeStyle.TONAL_SPOT
+                colorManager.currentStyle?.let { ThemeStyle.valueOf(it) } ?: ThemeStyle.EXPRESSIVE
             }
         }
 

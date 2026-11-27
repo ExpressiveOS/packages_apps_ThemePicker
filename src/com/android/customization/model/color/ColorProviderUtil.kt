@@ -314,29 +314,32 @@ object ColorProviderUtil {
     fun getStyleList(isColorPickerUpdateEnabled: Boolean): List<Int> {
         return if (isColorPickerUpdateEnabled) {
             listOf(
+                ThemeStyle.EXPRESSIVE,
                 ThemeStyle.SPRITZ,
                 ThemeStyle.TONAL_SPOT,
                 ThemeStyle.VIBRANT,
-                ThemeStyle.EXPRESSIVE,
             )
         } else {
             listOf(
+                ThemeStyle.EXPRESSIVE,
                 ThemeStyle.TONAL_SPOT,
                 ThemeStyle.SPRITZ,
                 ThemeStyle.VIBRANT,
-                ThemeStyle.EXPRESSIVE,
             )
         }
     }
 
-    fun hueToColorOption(hue: Float): ColorOption {
+    fun hueToColorOption(
+        hue: Float,
+        @ThemeStyle.Type defaultStyle: Int = ThemeStyle.EXPRESSIVE,
+    ): ColorOption {
         val hct = Hct.from(hue.toDouble(), 100.0, 80.0)
         return ColorOptionImpl.buildSimplifiedSeedOption(
             // TODO(b/441279631): string needed for accessibility
             title = "",
             source = COLOR_SOURCE_PRESET,
             seedColor = hct.toInt(),
-            defaultStyle = ThemeStyle.TONAL_SPOT,
+            defaultStyle = defaultStyle,
         )
     }
 }

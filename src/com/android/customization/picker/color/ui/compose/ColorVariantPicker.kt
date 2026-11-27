@@ -19,7 +19,6 @@ package com.android.customization.picker.color.ui.compose
 import android.content.theming.ThemeStyle
 import android.graphics.RuntimeShader
 import androidx.annotation.ColorInt
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation.Horizontal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,10 +40,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -138,14 +135,15 @@ fun ColorVariantPicker(
         ) {
             itemsIndexed(styleOptions) { idx, option ->
                 val isSelected = option.style == selectedOption
-                val animatedAlpha: Float by animateFloatAsState(if (isSelected) 1f else 0.25f)
                 val scheme =
-                    remember(previewingSeedColor, previewingIsDarkMode) {
+                    remember(previewingSeedColor, previewingIsDarkMode, option.style) {
                         previewingSeedColor?.let {
                             ColorScheme(previewingSeedColor, previewingIsDarkMode, option.style)
                                 .materialScheme
                         }
                     }
+                val shader = remember { RuntimeShader(CUSTOM_SHADER) }
+                val shaderBrush = remember(shader) { ShaderBrush(shader) }
                 Column(modifier = Modifier.width(68.dp)) {
                     ColorOption(
                         modifier =
@@ -189,8 +187,6 @@ fun ColorVariantPicker(
                                         )
                                 }
                             }
-                        val shader = RuntimeShader(CUSTOM_SHADER)
-                        val shaderBrush = ShaderBrush(shader)
                         shader.setFloatUniform("resolution", size.width, size.height)
                         onDrawBehind {
                             colors?.let {
@@ -214,7 +210,7 @@ fun ColorVariantPicker(
                     Spacer(modifier = Modifier.height(3.dp))
 
                     Text(
-                        modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = animatedAlpha },
+                        modifier = Modifier.fillMaxWidth(),
                         text =
                             when (option.style) {
                                 ThemeStyle.SPRITZ ->
@@ -233,7 +229,9 @@ fun ColorVariantPicker(
                             } else {
                                 MaterialTheme.typography.labelSmall
                             },
-                        color = { colorScheme.onSurface },
+                        color = {
+                            if (isSelected) colorScheme.onSurface else colorScheme.onSurfaceVariant
+                        },
                         textAlign = TextAlign.Center,
                     )
                 }

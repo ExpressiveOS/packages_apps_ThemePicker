@@ -150,7 +150,7 @@ open class ColorOptionImpl(
         @ColorProviderUtil.ColorSource var source: String? = null
         var isDefault = false
         @ColorInt var seedColor = 0
-        @ThemeStyle.Type var style = ThemeStyle.TONAL_SPOT
+        @ThemeStyle.Type var style = ThemeStyle.EXPRESSIVE
         var index = 0
         var packages: MutableMap<String, String?> = HashMap()
         var type = ColorType.WALLPAPER_COLOR

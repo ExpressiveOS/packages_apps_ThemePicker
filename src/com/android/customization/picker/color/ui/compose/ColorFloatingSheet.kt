@@ -249,7 +249,7 @@ fun ColorFloatingSheetLanding(
                 }
 
                 IconButton(
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(48.dp),
                     onClick = navigateToFreeformPicker,
                     colors =
                         IconButtonDefaults.iconButtonColors(
@@ -258,9 +258,9 @@ fun ColorFloatingSheetLanding(
                         ),
                 ) {
                     Icon(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                         painter = painterResource(R.drawable.ic_palette_filled_24px),
-                        contentDescription = "",
+                        contentDescription = stringResource(R.string.freeform_color_title),
                     )
                 }
             }

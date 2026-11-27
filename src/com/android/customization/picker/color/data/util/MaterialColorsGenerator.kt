@@ -210,13 +210,13 @@ constructor(
                 )
             } catch (e: (JSONException)) {
                 Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                ThemeStyle.TONAL_SPOT
+                ThemeStyle.EXPRESSIVE
             } catch (e: IllegalArgumentException) {
                 Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                ThemeStyle.TONAL_SPOT
+                ThemeStyle.EXPRESSIVE
             }
         } else {
-            ThemeStyle.TONAL_SPOT
+            ThemeStyle.EXPRESSIVE
         }
     }
 

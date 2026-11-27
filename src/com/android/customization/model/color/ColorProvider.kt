@@ -186,7 +186,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                         title = "",
                         source = COLOR_SOURCE_HOME,
                         seedColor = colorInt,
-                        defaultStyle = ThemeStyle.TONAL_SPOT,
+                        defaultStyle = ThemeStyle.EXPRESSIVE,
                     )
                 } else {
                     ColorProviderUtil.buildBundle(
@@ -194,7 +194,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                         colorInt = colorInt,
                         // Color option index value starts from 1.
                         index = i + 1,
-                        style = ThemeStyle.TONAL_SPOT,
+                        style = ThemeStyle.EXPRESSIVE,
                         // The first seed color is the default.
                         isDefault = i == 0,
                         isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
@@ -238,9 +238,9 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                 val style =
                     try {
                         if (styleName != null) ThemeStyle.valueOf(styleName)
-                        else ThemeStyle.TONAL_SPOT
+                        else ThemeStyle.EXPRESSIVE
                     } catch (e: IllegalArgumentException) {
-                        ThemeStyle.TONAL_SPOT
+                        ThemeStyle.EXPRESSIVE
                     }
 
                 if (style == ThemeStyle.MONOCHROMATIC) {
