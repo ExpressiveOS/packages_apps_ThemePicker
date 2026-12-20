@@ -34,6 +34,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.android.customization.picker.common.ui.view.SingleRowListItemSpacing
 import com.android.customization.picker.icon.shared.model.IconStyleModel
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
+import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel
 import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel.Tab
 import com.android.customization.picker.icon.ui.viewmodel.ShapeIconViewModel
 import com.android.themepicker.R
@@ -49,6 +50,7 @@ import com.android.wallpaper.picker.option.ui.adapter.OptionItemAdapter2
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -74,9 +76,26 @@ object AppIconFloatingSheetBinder {
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
         backgroundDispatcher: CoroutineDispatcher,
+    ): AppIconFloatingSheetBinding =
+        bind(
+            view = view,
+            viewModel = optionsViewModel.appIconPickerViewModel,
+            isFloatingSheetActive = { optionsViewModel.selectedOption.value == APP_ICONS },
+            iconStyleViewUtil = iconStyleViewUtil,
+            colorUpdateViewModel = colorUpdateViewModel,
+            lifecycleOwner = lifecycleOwner,
+            backgroundDispatcher = backgroundDispatcher,
+        )
+
+    internal fun bind(
+        view: View,
+        viewModel: AppIconPickerViewModel,
+        isFloatingSheetActive: () -> Boolean,
+        iconStyleViewUtil: IconStyleViewUtil,
+        colorUpdateViewModel: ColorUpdateViewModel,
+        lifecycleOwner: LifecycleOwner,
+        backgroundDispatcher: CoroutineDispatcher,
     ): AppIconFloatingSheetBinding {
-        val viewModel = optionsViewModel.appIconPickerViewModel
-        val isFloatingSheetActive = { optionsViewModel.selectedOption.value == APP_ICONS }
 
         val tabs = view.requireViewById<FloatingToolbar>(R.id.floating_toolbar)
         tabs.isVisible = true
@@ -314,27 +333,13 @@ object AppIconFloatingSheetBinder {
                     }
                 }
 
-                launch {
-                    var switchBinding: SwitchColorBinder.Binding? = null
-                    viewModel.previewingShouldShowAppLabels.collect {
-                        showAppLabelsSwitch.isChecked = it
-                        switchBinding?.destroy()
-                        switchBinding =
-                            SwitchColorBinder.bind(
-                                switch = showAppLabelsSwitch,
-                                isChecked = it,
-                                colorUpdateViewModel = colorUpdateViewModel,
-                                shouldAnimateColor = isFloatingSheetActive,
-                                lifecycleOwner = lifecycleOwner,
-                            )
-                    }
-                }
-
-                launch {
-                    viewModel.toggleShouldShowAppLabels.collect {
-                        showAppLabelsSwitch.setOnCheckedChangeListener { _, _ -> it.invoke() }
-                    }
-                }
+                bindShowAppLabelsSwitch(
+                    showAppLabelsSwitch = showAppLabelsSwitch,
+                    viewModel = viewModel,
+                    colorUpdateViewModel = colorUpdateViewModel,
+                    isFloatingSheetActive = isFloatingSheetActive,
+                    lifecycleOwner = lifecycleOwner,
+                )
             }
         }
 
@@ -349,6 +354,48 @@ object AppIconFloatingSheetBinder {
                 labelContentObserver.safeRemove(labelContentOnGlobalLayoutListener)
                 labelContentObserver = null
                 labelContentOnGlobalLayoutListener = null
+            }
+        }
+    }
+
+    private fun CoroutineScope.bindShowAppLabelsSwitch(
+        showAppLabelsSwitch: MaterialSwitch,
+        viewModel: AppIconPickerViewModel,
+        colorUpdateViewModel: ColorUpdateViewModel,
+        isFloatingSheetActive: () -> Boolean,
+        lifecycleOwner: LifecycleOwner,
+    ) {
+        launch {
+            var switchBinding: SwitchColorBinder.Binding? = null
+            try {
+                combine(
+                        viewModel.previewingShouldShowAppLabels,
+                        viewModel.toggleShouldShowAppLabels,
+                        ::Pair,
+                    )
+                    .collect { (shouldShowAppLabels, toggleShouldShowAppLabels) ->
+                        // Detach before syncing checked state so programmatic updates never
+                        // re-invoke toggleShouldShowAppLabels and cause a feedback loop.
+                        showAppLabelsSwitch.setOnCheckedChangeListener(null)
+                        if (showAppLabelsSwitch.isChecked != shouldShowAppLabels) {
+                            showAppLabelsSwitch.isChecked = shouldShowAppLabels
+                        }
+                        switchBinding?.destroy()
+                        switchBinding =
+                            SwitchColorBinder.bind(
+                                switch = showAppLabelsSwitch,
+                                isChecked = shouldShowAppLabels,
+                                colorUpdateViewModel = colorUpdateViewModel,
+                                shouldAnimateColor = isFloatingSheetActive,
+                                lifecycleOwner = lifecycleOwner,
+                            )
+                        showAppLabelsSwitch.setOnCheckedChangeListener { _, _ ->
+                            toggleShouldShowAppLabels.invoke()
+                        }
+                    }
+            } finally {
+                showAppLabelsSwitch.setOnCheckedChangeListener(null)
+                switchBinding?.destroy()
             }
         }
     }
